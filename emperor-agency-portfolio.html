@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xpertify — AI-Powered Digital Agency</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — All values live here. Never hardcode below.
+       ============================================================ */
+    :root {
+      --obsidian:       #080808;
+      --obsidian-mid:   #0f0f0f;
+      --obsidian-lift:  #141414;
+      --obsidian-hover: #1a1a1a;
+      --obsidian-card:  #111111;
+      --obsidian-line:  #222222;
+
+      --gold:           #c9a84c;
+      --gold-bright:    #e0c46a;
+      --gold-muted:     #7a6230;
+      --gold-ghost:     rgba(201,168,76,0.08);
+      --gold-glow:      rgba(201,168,76,0.18);
+
+      --text-primary:   #f0ede6;
+      --text-secondary: #9a9590;
+      --text-muted:     #4a4845;
+
+      --accent-cyan:    #4ecdc4;
+      --accent-error:   #e05252;
+      --accent-success: #52c97d;
+
+      --ff-display:     'Cormorant Garamond', Georgia, serif;
+      --ff-ui:          'Syne', sans-serif;
+      --ff-mono:        'DM Mono', monospace;
+
+      --radius-sm:   4px;
+      --radius-md:   8px;
+      --radius-lg:   16px;
+      --radius-xl:   24px;
+
+      --transition-fast:   0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-base:   0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow:   0.6s cubic-bezier(0.16, 1, 0.3, 1);
+
+      --max-w:  1200px;
+      --gutter: clamp(1.25rem, 5vw, 4rem);
+    }
+
+    /* ============================================================
+       RESET & BASE
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--obsidian);
+      color: var(--text-primary);
+      font-family: var(--ff-ui);
+      font-size: 1rem;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--obsidian); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-muted); border-radius: 2px; }
+
+    /* ============================================================
+       UTILITY CLASSES
+       ============================================================ */
+    .container {
+      max-width: var(--max-w);
+      margin-inline: auto;
+      padding-inline: var(--gutter);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Gold rule separator */
+    .rule {
+      display: block;
+      width: 48px;
+      height: 1px;
+      background: var(--gold);
+      margin-block: 1.5rem;
+    }
+
+    /* Section label badge */
+    .section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--ff-mono);
+      font-size: 0.6875rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--gold-muted);
+      padding: 0.25rem 0.75rem;
+      border-radius: 2px;
+    }
+
+    .section-badge::before {
+      content: '';
+      display: block;
+      width: 5px; height: 5px;
+      background: var(--gold);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* ============================================================
+       ANIMATED ENTRY — staggered on scroll via IntersectionObserver
+       ============================================================ */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s var(--transition-slow), transform 0.7s var(--transition-slow);
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       GRAIN OVERLAY — adds cinematic texture to the whole page
+       ============================================================ */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ============================================================
+       NAVIGATION
+       ============================================================ */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding-block: 1.25rem;
+      transition: background var(--transition-base), backdrop-filter var(--transition-base),
+                  padding var(--transition-base);
+    }
+
+    .nav.scrolled {
+      background: rgba(8,8,8,0.88);
+      backdrop-filter: blur(16px);
+      padding-block: 0.875rem;
+      border-bottom: 1px solid var(--obsidian-line);
+    }
+
+    .nav__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Wordmark */
+    .nav__logo {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+    .nav__logo-name {
+      font-family: var(--ff-display);
+      font-size: 1.375rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+    }
+    .nav__logo-sub {
+      font-family: var(--ff-mono);
+      font-size: 0.5625rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 1px;
+    }
+
+    /* Desktop nav links */
+    .nav__links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav__links a {
+      font-family: var(--ff-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      transition: color var(--transition-fast);
+      position: relative;
+    }
+    .nav__links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold);
+      transition: width var(--transition-base);
+    }
+    .nav__links a:hover { color: var(--text-primary); }
+    .nav__links a:hover::after { width: 100%; }
+
+    /* CTA button */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--ff-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--obsidian);
+      background: var(--gold);
+      border: 1px solid var(--gold);
+      padding: 0.625rem 1.375rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast),
+                  transform var(--transition-fast), box-shadow var(--transition-fast);
+      white-space: nowrap;
+    }
+    .btn-primary:hover {
+      background: var(--gold-bright);
+      border-color: var(--gold-bright);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(201,168,76,0.25);
+    }
+    .btn-primary:active { transform: translateY(0); box-shadow: none; }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--ff-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      background: transparent;
+      border: 1px solid var(--obsidian-line);
+      padding: 0.625rem 1.375rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color var(--transition-fast), color var(--transition-fast),
+                  transform var(--transition-fast);
+    }
+    .btn-ghost:hover {
+      border-color: var(--gold-muted);
+      color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    /* Hamburger */
+    .nav__hamburger {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 32px; height: 32px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav__hamburger span {
+      display: block;
+      height: 1px;
+      background: var(--text-primary);
+      transition: transform var(--transition-base), opacity var(--transition-base), width var(--transition-base);
+    }
+    .nav__hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .nav__hamburger.open span:nth-child(2) { opacity: 0; }
+    .nav__hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    /* Mobile drawer */
+    .nav__drawer {
+      position: fixed;
+      inset: 0;
+      top: 0;
+      background: var(--obsidian);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-base);
+    }
+    .nav__drawer.open { opacity: 1; pointer-events: all; }
+    .nav__drawer a {
+      font-family: var(--ff-display);
+      font-size: 2.5rem;
+      font-weight: 300;
+      color: var(--text-primary);
+      transition: color var(--transition-fast);
+    }
+    .nav__drawer a:hover { color: var(--gold); }
+
+    @media (max-width: 768px) {
+      .nav__links, .nav__cta { display: none; }
+      .nav__hamburger { display: flex; }
+    }
+
+    /* ============================================================
+       HERO SECTION
+       ============================================================ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+      padding-top: 7rem;
+      padding-bottom: 6rem;
+    }
+
+    /* Radial glow backdrop */
+    .hero__glow {
+      position: absolute;
+      top: -20%;
+      right: -10%;
+      width: 700px; height: 700px;
+      background: radial-gradient(ellipse at center,
+        rgba(201,168,76,0.07) 0%,
+        rgba(201,168,76,0.03) 40%,
+        transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero__glow-2 {
+      position: absolute;
+      bottom: -20%;
+      left: -10%;
+      width: 500px; height: 500px;
+      background: radial-gradient(ellipse at center,
+        rgba(78,205,196,0.05) 0%,
+        transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Decorative grid lines */
+    .hero__grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.03;
+      background-image:
+        linear-gradient(var(--gold) 1px, transparent 1px),
+        linear-gradient(90deg, var(--gold) 1px, transparent 1px);
+      background-size: 80px 80px;
+    }
+
+    .hero__content {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Marquee scrolling ticker */
+    .hero__ticker {
+      position: absolute;
+      bottom: 2.5rem; left: 0; right: 0;
+      overflow: hidden;
+      z-index: 1;
+      border-top: 1px solid var(--obsidian-line);
+      border-bottom: 1px solid var(--obsidian-line);
+      padding-block: 0.5rem;
+    }
+    .hero__ticker-track {
+      display: flex;
+      gap: 3rem;
+      animation: ticker 28s linear infinite;
+      white-space: nowrap;
+      width: max-content;
+    }
+    .hero__ticker-item {
+      font-family: var(--ff-mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .hero__ticker-sep {
+      color: var(--gold);
+      margin-inline: 0.5rem;
+    }
+    @keyframes ticker {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Hero headline */
+    .hero__eyebrow {
+      font-family: var(--ff-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.75rem;
+    }
+
+    .hero__headline {
+      font-family: var(--ff-display);
+      font-size: clamp(3.5rem, 9vw, 7.5rem);
+      font-weight: 300;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 2.5rem;
+    }
+    .hero__headline em {
+      font-style: italic;
+      color: var(--gold);
+    }
+    .hero__headline .outline-text {
+      -webkit-text-stroke: 1px rgba(201,168,76,0.35);
+      color: transparent;
+    }
+
+    .hero__body {
+      font-size: 1.0625rem;
+      line-height: 1.75;
+      color: var(--text-secondary);
+      max-width: 480px;
+      margin-bottom: 3rem;
+    }
+
+    .hero__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .hero__scroll-hint {
+      position: absolute;
+      right: var(--gutter);
+      bottom: 6rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      z-index: 1;
+    }
+    .hero__scroll-hint span {
+      font-family: var(--ff-mono);
+      font-size: 0.5625rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      writing-mode: vertical-rl;
+    }
+    .hero__scroll-hint-line {
+      width: 1px; height: 64px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scroll-line 2.5s ease-in-out infinite;
+    }
+    @keyframes scroll-line {
+      0%   { transform: scaleY(0); transform-origin: top; opacity: 0; }
+      40%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+      60%  { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+      100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+    }
+
+    /* Stats row */
+    .hero__stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2.5rem;
+      margin-top: 4rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--obsidian-line);
+    }
+    .hero__stat-num {
+      font-family: var(--ff-display);
+      font-size: 2.625rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+    .hero__stat-num span { color: var(--gold); }
+    .hero__stat-label {
+      font-family: var(--ff-mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 0.375rem;
+    }
+
+    /* ============================================================
+       SECTION BASE
+       ============================================================ */
+    .section {
+      padding-block: clamp(5rem, 10vw, 9rem);
+    }
+    .section--alt {
+      background: var(--obsidian-mid);
+    }
+
+    .section__header {
+      margin-bottom: clamp(3rem, 6vw, 5rem);
+    }
+    .section__title {
+      font-family: var(--ff-display);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-top: 1rem;
+    }
+    .section__title em { font-style: italic; color: var(--gold); }
+    .section__subtitle {
+      font-size: 1rem;
+      line-height: 1.75;
+      color: var(--text-secondary);
+      max-width: 540px;
+      margin-top: 1.25rem;
+    }
+
+    /* ============================================================
+       SERVICES SECTION
+       ============================================================ */
+    .services__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      gap: 1px;
+      border: 1px solid var(--obsidian-line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .service-card {
+      background: var(--obsidian-card);
+      padding: 2.5rem;
+      position: relative;
+      cursor: default;
+      transition: background var(--transition-base);
+      overflow: hidden;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold-ghost);
+      opacity: 0;
+      transition: opacity var(--transition-base);
+    }
+    .service-card:hover { background: var(--obsidian-hover); }
+    .service-card:hover::before { opacity: 1; }
+
+    .service-card__num {
+      font-family: var(--ff-mono);
+      font-size: 0.5625rem;
+      letter-spacing: 0.2em;
+      color: var(--gold-muted);
+      margin-bottom: 1.75rem;
+    }
+
+    .service-card__icon {
+      width: 48px; height: 48px;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+    .service-card__icon svg {
+      width: 100%; height: 100%;
+      stroke: var(--gold);
+    }
+
+    .service-card__title {
+      font-family: var(--ff-display);
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 0.875rem;
+      line-height: 1.2;
+    }
+    .service-card__desc {
+      font-size: 0.875rem;
+      line-height: 1.8;
+      color: var(--text-secondary);
+      margin-bottom: 1.75rem;
+    }
+
+    .service-card__tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+    }
+    .service-card__tag {
+      font-family: var(--ff-mono);
+      font-size: 0.5625rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border: 1px solid var(--obsidian-line);
+      padding: 0.25rem 0.625rem;
+      border-radius: 2px;
+      transition: border-color var(--transition-fast), color var(--transition-fast);
+    }
+    .service-card:hover .service-card__tag {
+      border-color: var(--gold-muted);
+      color: var(--gold);
+    }
+
+    /* ============================================================
+       WORK / PROJECTS SECTION
+       ============================================================ */
+    .work__grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.5rem;
+    }
+
+    .project-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--obsidian-card);
+      border: 1px solid var(--obsidian-line);
+      cursor: pointer;
+      transition: transform var(--transition-base), border-color var(--transition-base);
+    }
+    .project-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold-muted);
+    }
+
+    /* Layout variants */
+    .project-card--wide  { grid-column: span 7; }
+    .project-card--half  { grid-column: span 5; }
+    .project-card--third { grid-column: span 4; }
+
+    @media (max-width: 900px) {
+      .project-card--wide,
+      .project-card--half,
+      .project-card--third { grid-column: span 12; }
+    }
+
+    /* Faux screenshot canvas */
+    .project-card__visual {
+      position: relative;
+      height: 260px;
+      overflow: hidden;
+      background: var(--obsidian-lift);
+    }
+    .project-card__visual canvas { display: none; }
+
+    /* Procedural browser chrome mockup */
+    .project-card__browser {
+      position: absolute;
+      inset: 1rem;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--obsidian-line);
+      background: var(--obsidian-mid);
+    }
+    .project-card__browser-bar {
+      height: 32px;
+      background: var(--obsidian-lift);
+      border-bottom: 1px solid var(--obsidian-line);
+      display: flex;
+      align-items: center;
+      padding-inline: 0.75rem;
+      gap: 0.5rem;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot--r { background: #e05252; }
+    .dot--y { background: var(--gold-muted); }
+    .dot--g { background: #52c97d; }
+
+    .project-card__browser-url {
+      flex: 1;
+      height: 18px;
+      background: var(--obsidian);
+      border-radius: var(--radius-sm);
+      margin-inline: 0.5rem;
+    }
+
+    .project-card__browser-body {
+      padding: 1rem;
+      height: calc(100% - 32px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Placeholder content bars inside browser */
+    .mock-line {
+      height: 8px;
+      border-radius: 4px;
+      background: var(--obsidian-line);
+      margin-bottom: 8px;
+    }
+    .mock-line--gold { background: rgba(201,168,76,0.2); }
+    .mock-line--accent { background: rgba(78,205,196,0.15); }
+
+    .project-card__overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top,
+        rgba(8,8,8,0.95) 0%,
+        rgba(8,8,8,0.4)  50%,
+        transparent      100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.5rem;
+      opacity: 0;
+      transition: opacity var(--transition-base);
+    }
+    .project-card:hover .project-card__overlay { opacity: 1; }
+
+    .project-card__body { padding: 1.5rem; }
+    .project-card__cat {
+      font-family: var(--ff-mono);
+      font-size: 0.5625rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    .project-card__name {
+      font-family: var(--ff-display);
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 0.375rem;
+    }
+    .project-card__desc-short {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    /* Arrow link */
+    .project-card__arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--ff-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 0.75rem;
+    }
+    .project-card__arrow svg {
+      width: 14px; height: 14px;
+      stroke: currentColor;
+      transition: transform var(--transition-fast);
+    }
+    .project-card:hover .project-card__arrow svg { transform: translate(3px, -3px); }
+
+    /* ============================================================
+       PROCESS SECTION
+       ============================================================ */
+    .process__steps {
+      position: relative;
+      display: grid;
+      gap: 0;
+    }
+
+    /* Vertical connector line */
+    .process__steps::before {
+      content: '';
+      position: absolute;
+      left: 2rem;
+      top: 3rem;
+      bottom: 3rem;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--gold-muted) 15%, var(--gold-muted) 85%, transparent);
+    }
+
+    .process-step {
+      display: grid;
+      grid-template-columns: 4rem 1fr;
+      gap: 2rem;
+      padding-block: 2.5rem;
+      border-bottom: 1px solid var(--obsidian-line);
+      transition: background var(--transition-base);
+      padding-inline: 0;
+      position: relative;
+    }
+    .process-step:last-child { border-bottom: none; }
+    .process-step:hover { padding-inline: 1rem; margin-inline: -1rem; }
+
+    .process-step__num-wrap {
+      display: flex;
+      justify-content: center;
+      position: relative;
+    }
+    .process-step__num {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--obsidian-lift);
+      border: 1px solid var(--obsidian-line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--ff-mono);
+      font-size: 0.6875rem;
+      color: var(--gold);
+      transition: background var(--transition-base), border-color var(--transition-base);
+      flex-shrink: 0;
+      z-index: 1;
+    }
+    .process-step:hover .process-step__num {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--obsidian);
+    }
+
+    .process-step__body {}
+    .process-step__title {
+      font-family: var(--ff-display);
+      font-size: 1.375rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 0.625rem;
+      padding-top: 0.5rem;
+    }
+    .process-step__desc {
+      font-size: 0.9375rem;
+      line-height: 1.75;
+      color: var(--text-secondary);
+    }
+    .process-step__duration {
+      display: inline-block;
+      font-family: var(--ff-mono);
+      font-size: 0.5625rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold-muted);
+      border: 1px solid var(--obsidian-line);
+      padding: 0.2rem 0.625rem;
+      border-radius: 2px;
+      margin-top: 0.875rem;
+    }
+
+    /* ============================================================
+       TESTIMONIALS
+       ============================================================ */
+    .testimonials__grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      gap: 1.5rem;
+    }
+
+    .testimonial-card {
+      background: var(--obsidian-card);
+      border: 1px solid var(--obsidian-line);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color var(--transition-base), transform var(--transition-base);
+    }
+    .testimonial-card:hover {
+      border-color: var(--gold-muted);
+      transform: translateY(-3px);
+    }
+    .testimonial-card::before {
+      content: '"';
+      position: absolute;
+      top: -1rem; right: 1.5rem;
+      font-family: var(--ff-display);
+      font-size: 8rem;
+      font-weight: 300;
+      color: var(--gold);
+      opacity: 0.06;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .testimonial-card__stars {
+      display: flex;
+      gap: 3px;
+      margin-bottom: 1.25rem;
+    }
+    .star {
+      width: 12px; height: 12px;
+      fill: var(--gold);
+    }
+
+    .testimonial-card__quote {
+      font-family: var(--ff-display);
+      font-size: 1.0625rem;
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.65;
+      color: var(--text-primary);
+      margin-bottom: 1.75rem;
+    }
+
+    .testimonial-card__author {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+    }
+    .testimonial-card__avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--obsidian-lift);
+      border: 1px solid var(--gold-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--ff-mono);
+      font-size: 0.6875rem;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+    .testimonial-card__name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .testimonial-card__role {
+      font-family: var(--ff-mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ============================================================
+       BOOKING SECTION
+       ============================================================ */
+    .booking {
+      background: var(--obsidian-mid);
+    }
+
+    .booking__layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .booking__layout { grid-template-columns: 1fr; gap: 3rem; }
+    }
+
+    /* Left info panel */
+    .booking__info-title {
+      font-family: var(--ff-display);
+      font-size: clamp(2.25rem, 4vw, 3.5rem);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.25rem;
+    }
+    .booking__info-title em { font-style: italic; color: var(--gold); }
+
+    .booking__info-desc {
+      font-size: 0.9375rem;
+      line-height: 1.8;
+      color: var(--text-secondary);
+      margin-bottom: 2.5rem;
+    }
+
+    .booking__perks {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .booking__perk {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.875rem;
+    }
+    .booking__perk-icon {
+      width: 20px; height: 20px;
+      background: var(--gold-ghost);
+      border: 1px solid var(--gold-muted);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .booking__perk-icon svg { width: 11px; height: 11px; stroke: var(--gold); }
+    .booking__perk-text {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .booking__perk-text strong { color: var(--text-primary); font-weight: 500; }
+
+    /* Booking form */
+    .booking__form-card {
+      background: var(--obsidian-card);
+      border: 1px solid var(--obsidian-line);
+      border-radius: var(--radius-xl);
+      padding: clamp(2rem, 4vw, 3rem);
+      position: relative;
+      overflow: hidden;
+    }
+    .booking__form-card::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 260px; height: 260px;
+      background: radial-gradient(ellipse, rgba(201,168,76,0.06), transparent 70%);
+      pointer-events: none;
+    }
+
+    .booking__form-title {
+      font-family: var(--ff-display);
+      font-size: 1.5rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 0.375rem;
+    }
+    .booking__form-subtitle {
+      font-family: var(--ff-mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+    }
+
+    /* Form layout */
+    .form { display: flex; flex-direction: column; gap: 1.25rem; }
+
+    .form__row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 520px) { .form__row { grid-template-columns: 1fr; } }
+
+    .form__group { display: flex; flex-direction: column; gap: 0.375rem; }
+
+    .form__label {
+      font-family: var(--ff-mono);
+      font-size: 0.5625rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .form__label--required::after {
+      content: ' *';
+      color: var(--gold);
+    }
+
+    .form__input,
+    .form__select,
+    .form__textarea {
+      background: var(--obsidian);
+      border: 1px solid var(--obsidian-line);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: var(--ff-ui);
+      font-size: 0.9375rem;
+      padding: 0.75rem 1rem;
+      width: 100%;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+                  background var(--transition-fast);
+      appearance: none;
+    }
+    .form__input::placeholder,
+    .form__textarea::placeholder { color: var(--text-muted); }
+    .form__input:hover,
+    .form__select:hover,
+    .form__textarea:hover { border-color: var(--text-muted); }
+    .form__input:focus,
+    .form__select:focus,
+    .form__textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+      background: rgba(201,168,76,0.02);
+    }
+    .form__input.error { border-color: var(--accent-error); }
+    .form__input.success { border-color: var(--accent-success); }
+
+    /* Custom select arrow */
+    .form__select-wrap { position: relative; }
+    .form__select-wrap::after {
+      content: '';
+      position: absolute;
+      right: 1rem; top: 50%;
+      transform: translateY(-50%);
+      width: 0; height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--text-muted);
+      pointer-events: none;
+    }
+
+    .form__textarea { resize: vertical; min-height: 100px; }
+
+    /* Budget chips */
+    .budget-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .budget-chip {
+      font-family: var(--ff-mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      border: 1px solid var(--obsidian-line);
+      background: transparent;
+      padding: 0.4rem 0.875rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .budget-chip:hover { border-color: var(--gold-muted); color: var(--gold); }
+    .budget-chip.selected {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--obsidian);
+      font-weight: 500;
+    }
+
+    /* Error message */
+    .form__error {
+      font-family: var(--ff-mono);
+      font-size: 0.5625rem;
+      letter-spacing: 0.08em;
+      color: var(--accent-error);
+      display: none;
+    }
+    .form__error.visible { display: block; }
+
+    /* Form submit */
+    .form__submit {
+      width: 100%;
+      padding: 0.875rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      position: relative;
+      overflow: hidden;
+    }
+    .form__submit .btn-spinner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--gold-bright);
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+    }
+    .form__submit.loading .btn-text { opacity: 0; }
+    .form__submit.loading .btn-spinner { opacity: 1; }
+
+    /* Success state */
+    .booking__success {
+      display: none;
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+    .booking__success.visible { display: block; }
+    .booking__success-icon {
+      width: 56px; height: 56px;
+      background: rgba(82,201,125,0.1);
+      border: 1px solid rgba(82,201,125,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-inline: auto;
+      margin-bottom: 1.25rem;
+    }
+    .booking__success-icon svg { width: 24px; height: 24px; stroke: var(--accent-success); }
+    .booking__success-title {
+      font-family: var(--ff-display);
+      font-size: 1.75rem;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .booking__success-msg { font-size: 0.9375rem; color: var(--text-secondary); }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    .footer {
+      border-top: 1px solid var(--obsidian-line);
+      padding-block: 4rem;
+    }
+    .footer__inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 3rem;
+    }
+    .footer__brand {}
+    .footer__brand-name {
+      font-family: var(--ff-display);
+      font-size: 1.375rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .footer__brand-tagline {
+      font-family: var(--ff-mono);
+      font-size: 0.5625rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+
+    .footer__nav {
+      display: flex;
+      gap: 3rem;
+      flex-wrap: wrap;
+    }
+    .footer__nav-col h4 {
+      font-family: var(--ff-mono);
+      font-size: 0.5625rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+    .footer__nav-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.625rem; }
+    .footer__nav-col a {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      transition: color var(--transition-fast);
+    }
+    .footer__nav-col a:hover { color: var(--gold); }
+
+    .footer__bottom {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--obsidian-line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .footer__copy {
+      font-family: var(--ff-mono);
+      font-size: 0.5625rem;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+    .footer__socials {
+      display: flex;
+      gap: 1rem;
+    }
+    .footer__social {
+      width: 32px; height: 32px;
+      background: var(--obsidian-lift);
+      border: 1px solid var(--obsidian-line);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+    .footer__social:hover { background: var(--gold-ghost); border-color: var(--gold-muted); }
+    .footer__social svg { width: 14px; height: 14px; stroke: var(--text-secondary); }
+    .footer__social:hover svg { stroke: var(--gold); }
+
+    /* ============================================================
+       RESPONSIVE TWEAKS
+       ============================================================ */
+    @media (max-width: 768px) {
+      .hero__scroll-hint { display: none; }
+      .hero__stats { gap: 1.75rem; }
+      .process__steps::before { display: none; }
+    }
+
+    /* ============================================================
+       CUSTOM CURSOR (desktop only)
+       ============================================================ */
+    @media (pointer: fine) {
+      * { cursor: none !important; }
+
+      .cursor {
+        position: fixed;
+        pointer-events: none;
+        z-index: 99999;
+        mix-blend-mode: difference;
+      }
+      .cursor__dot {
+        width: 8px; height: 8px;
+        background: var(--gold);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: transform 0.1s, width 0.2s, height 0.2s;
+      }
+      .cursor__ring {
+        width: 36px; height: 36px;
+        border: 1px solid rgba(201,168,76,0.4);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: all 0.12s ease-out;
+        position: absolute;
+        top: 0; left: 0;
+      }
+      .cursor--hover .cursor__dot { width: 12px; height: 12px; }
+      .cursor--hover .cursor__ring {
+        width: 52px; height: 52px;
+        border-color: rgba(201,168,76,0.6);
+      }
+    }
+
+    /* ============================================================
+       PAGE LOADER
+       ============================================================ */
+    .page-loader {
+      position: fixed;
+      inset: 0;
+      background: var(--obsidian);
+      z-index: 99998;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      transition: opacity 0.5s, visibility 0.5s;
+    }
+    .page-loader.hidden { opacity: 0; visibility: hidden; }
+    .page-loader__logo {
+      font-family: var(--ff-display);
+      font-size: 2rem;
+      font-weight: 300;
+      color: var(--text-primary);
+      letter-spacing: 0.05em;
+    }
+    .page-loader__bar {
+      width: 200px; height: 1px;
+      background: var(--obsidian-line);
+      border-radius: 1px;
+      overflow: hidden;
+    }
+    .page-loader__progress {
+      height: 100%;
+      background: var(--gold);
+      width: 0;
+      transition: width 0.05s linear;
+    }
+    .page-loader__num {
+      font-family: var(--ff-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       PAGE LOADER
+       ============================================================ -->
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="page-loader__logo">Xpertify</div>
+    <div class="page-loader__bar">
+      <div class="page-loader__progress" id="loaderProgress"></div>
+    </div>
+    <div class="page-loader__num" id="loaderNum">0%</div>
+  </div>
+
+  <!-- ============================================================
+       CUSTOM CURSOR
+       ============================================================ -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <div class="cursor__dot"></div>
+    <div class="cursor__ring"></div>
+  </div>
+
+  <!-- ============================================================
+       NAVIGATION
+       ============================================================ -->
+  <nav class="nav" id="mainNav" role="navigation" aria-label="Main navigation">
+    <div class="container nav__inner">
+      <a href="#" class="nav__logo" aria-label="Xpertify home">
+        <span class="nav__logo-name">Xpertify</span>
+        <span class="nav__logo-sub">AI-Powered Agency</span>
+      </a>
+
+      <ul class="nav__links" role="list">
+        <li><a href="#services">Services</a></li>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#testimonials">Clients</a></li>
+        <li><a href="#booking">Contact</a></li>
+      </ul>
+
+      <a href="#booking" class="btn-primary nav__cta">Book a Call</a>
+
+      <button class="nav__hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile drawer -->
+  <div class="nav__drawer" id="navDrawer" role="dialog" aria-label="Navigation menu">
+    <a href="#services"     onclick="closeDrawer()">Services</a>
+    <a href="#work"         onclick="closeDrawer()">Work</a>
+    <a href="#process"      onclick="closeDrawer()">Process</a>
+    <a href="#testimonials" onclick="closeDrawer()">Clients</a>
+    <a href="#booking"      onclick="closeDrawer()">Book a Call</a>
+  </div>
+
+  <!-- ============================================================
+       HERO
+       ============================================================ -->
+  <main>
+    <section class="hero" aria-labelledby="heroHeadline">
+      <div class="hero__glow"  aria-hidden="true"></div>
+      <div class="hero__glow-2" aria-hidden="true"></div>
+      <div class="hero__grid"  aria-hidden="true"></div>
+
+      <div class="container hero__content">
+        <p class="hero__eyebrow fade-up">Est. 2024 · Lagos, Nigeria · Worldwide</p>
+
+        <h1 class="hero__headline fade-up" id="heroHeadline" style="--delay: 0.1s">
+          We build<br/>
+          <em>intelligent</em><br/>
+          <span class="outline-text">digital futures</span>
+        </h1>
+
+        <p class="hero__body fade-up" style="--delay: 0.2s">
+          Full-stack AI agency crafting websites, mobile apps, and autonomous software
+          systems. From next-gen SaaS to AI-powered e-commerce — we turn ambitious ideas
+          into production-grade products.
+        </p>
+
+        <div class="hero__actions fade-up" style="--delay: 0.3s">
+          <a href="#booking" class="btn-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Book a Strategy Call
+          </a>
+          <a href="#work" class="btn-ghost">View Our Work →</a>
+        </div>
+
+        <div class="hero__stats fade-up" style="--delay: 0.4s" aria-label="Agency statistics">
+          <div>
+            <div class="hero__stat-num">48<span>+</span></div>
+            <div class="hero__stat-label">Projects Shipped</div>
+          </div>
+          <div>
+            <div class="hero__stat-num">32<span>+</span></div>
+            <div class="hero__stat-label">Happy Clients</div>
+          </div>
+          <div>
+            <div class="hero__stat-num">4<span>yrs</span></div>
+            <div class="hero__stat-label">In Production</div>
+          </div>
+          <div>
+            <div class="hero__stat-num">99<span>%</span></div>
+            <div class="hero__stat-label">Satisfaction Rate</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scrolling ticker -->
+      <div class="hero__ticker" aria-hidden="true">
+        <div class="hero__ticker-track" id="tickerTrack">
+          <!-- items duplicated by JS for seamless loop -->
+        </div>
+      </div>
+
+      <div class="hero__scroll-hint" aria-hidden="true">
+        <div class="hero__scroll-hint-line"></div>
+        <span>Scroll</span>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SERVICES
+         ============================================================ -->
+    <section class="section" id="services" aria-labelledby="servicesTitle">
+      <div class="container">
+        <header class="section__header fade-up">
+          <span class="section-badge">What we do</span>
+          <h2 class="section__title" id="servicesTitle">
+            End-to-end AI<br/><em>product studio</em>
+          </h2>
+          <p class="section__subtitle">
+            We don't just write code — we architect systems that scale, automate processes
+            that save you thousands of hours, and craft interfaces that users genuinely love.
+          </p>
+        </header>
+
+        <div class="services__grid" role="list">
+
+          <!-- Service 1 -->
+          <article class="service-card fade-up" role="listitem" aria-label="AI Web Development service">
+            <div class="service-card__num">01 / 06</div>
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <path d="M3 9h18M9 21V9"/>
+              </svg>
+            </div>
+            <h3 class="service-card__title">AI-Powered Websites</h3>
+            <p class="service-card__desc">
+              Next.js and headless CMS builds enriched with AI features — personalisation engines,
+              semantic search, live chat, and dynamic content generation baked in from day one.
+            </p>
+            <div class="service-card__tags" aria-label="Technologies">
+              <span class="service-card__tag">Next.js</span>
+              <span class="service-card__tag">TypeScript</span>
+              <span class="service-card__tag">OpenAI</span>
+              <span class="service-card__tag">Supabase</span>
+            </div>
+          </article>
+
+          <!-- Service 2 -->
+          <article class="service-card fade-up" role="listitem" aria-label="Mobile Application service" style="transition-delay: 0.08s">
+            <div class="service-card__num">02 / 06</div>
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2"/>
+                <line x1="12" y1="18" x2="12" y2="18"/>
+              </svg>
+            </div>
+            <h3 class="service-card__title">Mobile Applications</h3>
+            <p class="service-card__desc">
+              Cross-platform React Native apps with on-device AI inference, offline-first architecture,
+              and App Store / Play Store deployments with CI/CD pipelines.
+            </p>
+            <div class="service-card__tags" aria-label="Technologies">
+              <span class="service-card__tag">React Native</span>
+              <span class="service-card__tag">Expo</span>
+              <span class="service-card__tag">TensorFlow Lite</span>
+            </div>
+          </article>
+
+          <!-- Service 3 -->
+          <article class="service-card fade-up" role="listitem" aria-label="AI Software service" style="transition-delay: 0.16s">
+            <div class="service-card__num">03 / 06</div>
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+              </svg>
+            </div>
+            <h3 class="service-card__title">AI Automation Software</h3>
+            <p class="service-card__desc">
+              Autonomous agents, intelligent pipelines, and LLM-backed SaaS products.
+              From document processing to computer-vision workflows — end-to-end production systems.
+            </p>
+            <div class="service-card__tags" aria-label="Technologies">
+              <span class="service-card__tag">LangChain</span>
+              <span class="service-card__tag">BullMQ</span>
+              <span class="service-card__tag">Redis</span>
+              <span class="service-card__tag">Prisma</span>
+            </div>
+          </article>
+
+          <!-- Service 4 -->
+          <article class="service-card fade-up" role="listitem" aria-label="E-Commerce service" style="transition-delay: 0.24s">
+            <div class="service-card__num">04 / 06</div>
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+              </svg>
+            </div>
+            <h3 class="service-card__title">AI E-Commerce</h3>
+            <p class="service-card__desc">
+              Smart storefronts with AI product recommendations, automated inventory management,
+              dynamic pricing engines, and conversion-optimised checkout flows.
+            </p>
+            <div class="service-card__tags" aria-label="Technologies">
+              <span class="service-card__tag">WooCommerce</span>
+              <span class="service-card__tag">Shopify</span>
+              <span class="service-card__tag">WordPress</span>
+            </div>
+          </article>
+
+          <!-- Service 5 -->
+          <article class="service-card fade-up" role="listitem" aria-label="SaaS Platforms service" style="transition-delay: 0.32s">
+            <div class="service-card__num">05 / 06</div>
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </div>
+            <h3 class="service-card__title">SaaS Platform Builds</h3>
+            <p class="service-card__desc">
+              Multi-tenant SaaS from zero to launch — auth, billing, dashboards, APIs,
+              usage metering and team management. Architected to handle your first 100k users.
+            </p>
+            <div class="service-card__tags" aria-label="Technologies">
+              <span class="service-card__tag">Next.js</span>
+              <span class="service-card__tag">PostgreSQL</span>
+              <span class="service-card__tag">Stripe</span>
+              <span class="service-card__tag">Clerk</span>
+            </div>
+          </article>
+
+          <!-- Service 6 -->
+          <article class="service-card fade-up" role="listitem" aria-label="Strategy and Consulting service" style="transition-delay: 0.4s">
+            <div class="service-card__num">06 / 06</div>
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <h3 class="service-card__title">AI Strategy & Consulting</h3>
+            <p class="service-card__desc">
+              Roadmapping, technical due-diligence, team augmentation and AI integration
+              advisory. We help you figure out which problems AI can actually solve for you.
+            </p>
+            <div class="service-card__tags" aria-label="Technologies">
+              <span class="service-card__tag">Roadmapping</span>
+              <span class="service-card__tag">Auditing</span>
+              <span class="service-card__tag">Prototyping</span>
+            </div>
+          </article>
+
+        </div><!-- .services__grid -->
+      </div>
+    </section>
+
+    <!-- ============================================================
+         WORK / PROJECTS
+         ============================================================ -->
+    <section class="section section--alt" id="work" aria-labelledby="workTitle">
+      <div class="container">
+        <header class="section__header fade-up">
+          <span class="section-badge">Selected Work</span>
+          <h2 class="section__title" id="workTitle">
+            Products we<br/><em>shipped</em>
+          </h2>
+          <p class="section__subtitle">
+            A curated selection of recent client projects — from AI SaaS products
+            to high-conversion e-commerce platforms.
+          </p>
+        </header>
+
+        <div class="work__grid" role="list">
+
+          <!-- Project 1 — wide -->
+          <article class="project-card project-card--wide fade-up" role="listitem" tabindex="0" aria-label="NexusIQ AI Analytics project">
+            <div class="project-card__visual" aria-hidden="true">
+              <div class="project-card__browser">
+                <div class="project-card__browser-bar">
+                  <div class="dot dot--r"></div>
+                  <div class="dot dot--y"></div>
+                  <div class="dot dot--g"></div>
+                  <div class="project-card__browser-url"></div>
+                </div>
+                <div class="project-card__browser-body">
+                  <div class="mock-line mock-line--gold" style="width:60%; height:16px; margin-bottom:16px; border-radius:6px;"></div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:16px;">
+                    <div style="height:60px; background:rgba(201,168,76,0.07); border:1px solid rgba(201,168,76,0.1); border-radius:6px;"></div>
+                    <div style="height:60px; background:rgba(78,205,196,0.07); border:1px solid rgba(78,205,196,0.1); border-radius:6px;"></div>
+                    <div style="height:60px; background:rgba(82,201,125,0.07); border:1px solid rgba(82,201,125,0.1); border-radius:6px;"></div>
+                  </div>
+                  <div class="mock-line" style="width:100%; height:80px; border-radius:6px;"></div>
+                </div>
+              </div>
+              <div class="project-card__overlay">
+                <span class="project-card__arrow">View Case Study <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+              </div>
+            </div>
+            <div class="project-card__body">
+              <p class="project-card__cat">AI SaaS · Analytics</p>
+              <h3 class="project-card__name">NexusIQ — Business Intelligence Platform</h3>
+              <p class="project-card__desc-short">GPT-4 powered analytics dashboard with natural-language querying and automated insight generation.</p>
+            </div>
+          </article>
+
+          <!-- Project 2 — half -->
+          <article class="project-card project-card--half fade-up" role="listitem" tabindex="0" aria-label="Bloom Mobile App project" style="transition-delay: 0.1s">
+            <div class="project-card__visual" aria-hidden="true">
+              <div class="project-card__browser">
+                <div class="project-card__browser-bar">
+                  <div class="dot dot--r"></div>
+                  <div class="dot dot--y"></div>
+                  <div class="dot dot--g"></div>
+                  <div class="project-card__browser-url"></div>
+                </div>
+                <div class="project-card__browser-body">
+                  <div style="display:flex; gap:8px; margin-bottom:12px;">
+                    <div style="width:44px; height:44px; border-radius:50%; background:rgba(78,205,196,0.15); border:1px solid rgba(78,205,196,0.2);"></div>
+                    <div style="flex:1;">
+                      <div class="mock-line mock-line--accent" style="width:70%; height:9px; margin-bottom:6px;"></div>
+                      <div class="mock-line" style="width:50%; height:7px;"></div>
+                    </div>
+                  </div>
+                  <div class="mock-line" style="width:100%; height:100px; border-radius:8px;"></div>
+                </div>
+              </div>
+              <div class="project-card__overlay">
+                <span class="project-card__arrow">View Case Study <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+              </div>
+            </div>
+            <div class="project-card__body">
+              <p class="project-card__cat">Mobile App · Health</p>
+              <h3 class="project-card__name">Bloom — AI Wellness Coach</h3>
+              <p class="project-card__desc-short">React Native app with on-device ML for personalised health tracking and coaching.</p>
+            </div>
+          </article>
+
+          <!-- Project 3 — third -->
+          <article class="project-card project-card--third fade-up" role="listitem" tabindex="0" aria-label="Limelight Commerce project" style="transition-delay: 0.05s">
+            <div class="project-card__visual" aria-hidden="true">
+              <div class="project-card__browser">
+                <div class="project-card__browser-bar">
+                  <div class="dot dot--r"></div><div class="dot dot--y"></div><div class="dot dot--g"></div>
+                  <div class="project-card__browser-url"></div>
+                </div>
+                <div class="project-card__browser-body">
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                    <div style="height:88px; background:rgba(201,168,76,0.08); border:1px solid rgba(201,168,76,0.1); border-radius:5px;"></div>
+                    <div style="height:88px; background:rgba(201,168,76,0.05); border:1px solid rgba(201,168,76,0.08); border-radius:5px;"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="project-card__overlay">
+                <span class="project-card__arrow">View Case Study <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+              </div>
+            </div>
+            <div class="project-card__body">
+              <p class="project-card__cat">E-Commerce · WordPress</p>
+              <h3 class="project-card__name">Limelight Commerce</h3>
+              <p class="project-card__desc-short">WooCommerce store with AI upsell engine driving 34% higher AOV.</p>
+            </div>
+          </article>
+
+          <!-- Project 4 — third -->
+          <article class="project-card project-card--third fade-up" role="listitem" tabindex="0" aria-label="AutoPost Pro project" style="transition-delay: 0.13s">
+            <div class="project-card__visual" aria-hidden="true">
+              <div class="project-card__browser">
+                <div class="project-card__browser-bar">
+                  <div class="dot dot--r"></div><div class="dot dot--y"></div><div class="dot dot--g"></div>
+                  <div class="project-card__browser-url"></div>
+                </div>
+                <div class="project-card__browser-body">
+                  <div class="mock-line mock-line--gold" style="width:80%; height:10px; margin-bottom:10px;"></div>
+                  <div class="mock-line" style="width:100%; height:8px; margin-bottom:6px;"></div>
+                  <div class="mock-line" style="width:70%; height:8px; margin-bottom:6px;"></div>
+                  <div style="margin-top:10px; height:40px; background:rgba(201,168,76,0.1); border-radius:5px; border:1px solid rgba(201,168,76,0.15);"></div>
+                </div>
+              </div>
+              <div class="project-card__overlay">
+                <span class="project-card__arrow">View Case Study <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+              </div>
+            </div>
+            <div class="project-card__body">
+              <p class="project-card__cat">AI Automation · SaaS</p>
+              <h3 class="project-card__name">AutoPost Pro</h3>
+              <p class="project-card__desc-short">Automated content distribution platform processing 50k records/day.</p>
+            </div>
+          </article>
+
+          <!-- Project 5 — third -->
+          <article class="project-card project-card--third fade-up" role="listitem" tabindex="0" aria-label="CrystalCV project" style="transition-delay: 0.21s">
+            <div class="project-card__visual" aria-hidden="true">
+              <div class="project-card__browser">
+                <div class="project-card__browser-bar">
+                  <div class="dot dot--r"></div><div class="dot dot--y"></div><div class="dot dot--g"></div>
+                  <div class="project-card__browser-url"></div>
+                </div>
+                <div class="project-card__browser-body">
+                  <div style="display:flex; gap:8px; align-items:center; margin-bottom:12px;">
+                    <div style="width:36px; height:36px; border-radius:6px; background:rgba(82,201,125,0.12); border:1px solid rgba(82,201,125,0.2);"></div>
+                    <div style="flex:1;">
+                      <div class="mock-line mock-line--accent" style="width:80%; height:8px; margin-bottom:5px;"></div>
+                      <div class="mock-line" style="width:55%; height:6px;"></div>
+                    </div>
+                  </div>
+                  <div class="mock-line" style="width:100%; height:80px; border-radius:6px;"></div>
+                </div>
+              </div>
+              <div class="project-card__overlay">
+                <span class="project-card__arrow">View Case Study <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></span>
+              </div>
+            </div>
+            <div class="project-card__body">
+              <p class="project-card__cat">AI SaaS · HR Tech</p>
+              <h3 class="project-card__name">CrystalCV</h3>
+              <p class="project-card__desc-short">LLM-powered resume builder and ATS optimisation tool with 12k monthly users.</p>
+            </div>
+          </article>
+
+        </div><!-- .work__grid -->
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PROCESS
+         ============================================================ -->
+    <section class="section" id="process" aria-labelledby="processTitle">
+      <div class="container">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; align-items: start;" class="process-layout">
+          <header class="section__header fade-up" style="margin-bottom: 0; position: sticky; top: 7rem;">
+            <span class="section-badge">How we work</span>
+            <h2 class="section__title" id="processTitle">
+              From brief to<br/><em>live product</em>
+            </h2>
+            <p class="section__subtitle">
+              A battle-tested process refined across 48+ projects. No surprise pivots,
+              no scope creep — just clear milestones and consistent delivery.
+            </p>
+            <a href="#booking" class="btn-ghost" style="margin-top: 2.5rem; display: inline-flex;">
+              Start Your Project →
+            </a>
+          </header>
+
+          <div class="process__steps fade-up" style="transition-delay: 0.15s;" role="list">
+
+            <div class="process-step" role="listitem">
+              <div class="process-step__num-wrap">
+                <div class="process-step__num" aria-hidden="true">01</div>
+              </div>
+              <div class="process-step__body">
+                <h3 class="process-step__title">Discovery & Scoping</h3>
+                <p class="process-step__desc">
+                  We start with a deep-dive call to understand your users, business goals, and existing stack.
+                  We then produce a detailed technical specification, architecture proposal, and fixed-price quote — no guesswork.
+                </p>
+                <span class="process-step__duration">Week 1</span>
+              </div>
+            </div>
+
+            <div class="process-step" role="listitem">
+              <div class="process-step__num-wrap">
+                <div class="process-step__num" aria-hidden="true">02</div>
+              </div>
+              <div class="process-step__body">
+                <h3 class="process-step__title">Design & Architecture</h3>
+                <p class="process-step__desc">
+                  High-fidelity Figma wireframes and component designs for your approval. Simultaneously, we finalise
+                  the database schema, API contracts, and infrastructure diagram so development can start fast.
+                </p>
+                <span class="process-step__duration">Week 2–3</span>
+              </div>
+            </div>
+
+            <div class="process-step" role="listitem">
+              <div class="process-step__num-wrap">
+                <div class="process-step__num" aria-hidden="true">03</div>
+              </div>
+              <div class="process-step__body">
+                <h3 class="process-step__title">Agile Development</h3>
+                <p class="process-step__desc">
+                  Two-week sprints with a staging environment you can access from day one. Weekly async video updates
+                  and a shared Notion board mean you always know exactly what's happening — no black-box development.
+                </p>
+                <span class="process-step__duration">Weeks 4–10+</span>
+              </div>
+            </div>
+
+            <div class="process-step" role="listitem">
+              <div class="process-step__num-wrap">
+                <div class="process-step__num" aria-hidden="true">04</div>
+              </div>
+              <div class="process-step__body">
+                <h3 class="process-step__title">QA & Security Review</h3>
+                <p class="process-step__desc">
+                  End-to-end testing, lighthouse performance audits, OWASP security checklist, cross-browser
+                  and cross-device verification. Nothing ships below a 95+ Lighthouse score.
+                </p>
+                <span class="process-step__duration">1 Week</span>
+              </div>
+            </div>
+
+            <div class="process-step" role="listitem">
+              <div class="process-step__num-wrap">
+                <div class="process-step__num" aria-hidden="true">05</div>
+              </div>
+              <div class="process-step__body">
+                <h3 class="process-step__title">Launch & Handover</h3>
+                <p class="process-step__desc">
+                  Zero-downtime deployment to your production environment, full codebase handover with documentation,
+                  and a live walkthrough call with your team. We stay on call for 14 days post-launch.
+                </p>
+                <span class="process-step__duration">Launch Day</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TESTIMONIALS
+         ============================================================ -->
+    <section class="section section--alt" id="testimonials" aria-labelledby="testimonialsTitle">
+      <div class="container">
+        <header class="section__header fade-up">
+          <span class="section-badge">Client Voices</span>
+          <h2 class="section__title" id="testimonialsTitle">
+            What clients<br/><em>say about us</em>
+          </h2>
+        </header>
+
+        <div class="testimonials__grid" role="list">
+
+          <article class="testimonial-card fade-up" role="listitem">
+            <div class="testimonial-card__stars" aria-label="5 out of 5 stars">
+              <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <blockquote class="testimonial-card__quote">
+              "Xpertify transformed our entire content operation. The AI automation pipeline they built saves us 30+ hours every single week. Delivery was on time, communication was exceptional."
+            </blockquote>
+            <div class="testimonial-card__author">
+              <div class="testimonial-card__avatar" aria-hidden="true">MK</div>
+              <div>
+                <div class="testimonial-card__name">Marcus Keller</div>
+                <div class="testimonial-card__role">CEO · AutoPost Pro</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="testimonial-card fade-up" role="listitem" style="transition-delay: 0.1s">
+            <div class="testimonial-card__stars" aria-label="5 out of 5 stars">
+              <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <blockquote class="testimonial-card__quote">
+              "The NexusIQ platform they built is genuinely impressive. Our investors were floored by the demo. The AI query feature alone has become our biggest selling point in every pitch."
+            </blockquote>
+            <div class="testimonial-card__author">
+              <div class="testimonial-card__avatar" aria-hidden="true">SA</div>
+              <div>
+                <div class="testimonial-card__name">Sophia Adeyemi</div>
+                <div class="testimonial-card__role">Founder · NexusIQ</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="testimonial-card fade-up" role="listitem" style="transition-delay: 0.2s">
+            <div class="testimonial-card__stars" aria-label="5 out of 5 stars">
+              <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <svg class="star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <blockquote class="testimonial-card__quote">
+              "We went from concept to a live WooCommerce store with a full AI recommendation layer in under 6 weeks. Revenue was up 34% within the first month. Extraordinary team."
+            </blockquote>
+            <div class="testimonial-card__author">
+              <div class="testimonial-card__avatar" aria-hidden="true">LO</div>
+              <div>
+                <div class="testimonial-card__name">Lola Okonkwo</div>
+                <div class="testimonial-card__role">Director · Limelight Commerce</div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         BOOKING SECTION
+         ============================================================ -->
+    <section class="section booking" id="booking" aria-labelledby="bookingTitle">
+      <div class="container">
+        <div class="booking__layout">
+
+          <!-- Left info -->
+          <div class="fade-up">
+            <span class="section-badge">Book a Call</span>
+            <h2 class="booking__info-title" id="bookingTitle">
+              Let's build<br/>something<br/><em>extraordinary</em>
+            </h2>
+            <p class="booking__info-desc">
+              Tell us about your project and we'll set up a free 30-minute discovery call.
+              No pitch, no hard sell — just a genuine conversation about whether we're the right fit.
+            </p>
+
+            <div class="booking__perks" role="list">
+              <div class="booking__perk" role="listitem">
+                <div class="booking__perk-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <p class="booking__perk-text"><strong>Free 30-min discovery call</strong> — we'll review your brief before we meet.</p>
+              </div>
+              <div class="booking__perk" role="listitem">
+                <div class="booking__perk-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <p class="booking__perk-text"><strong>Detailed proposal in 48 hours</strong> — scope, timeline, and fixed cost.</p>
+              </div>
+              <div class="booking__perk" role="listitem">
+                <div class="booking__perk-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <p class="booking__perk-text"><strong>No obligation</strong> — the proposal is yours to keep regardless.</p>
+              </div>
+              <div class="booking__perk" role="listitem">
+                <div class="booking__perk-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <p class="booking__perk-text"><strong>NDA available</strong> on request before the call.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right form -->
+          <div class="booking__form-card fade-up" style="transition-delay: 0.15s;" role="region" aria-label="Booking enquiry form">
+
+            <h3 class="booking__form-title">Start your project</h3>
+            <p class="booking__form-subtitle">All fields marked * are required</p>
+
+            <!-- SUCCESS STATE -->
+            <div class="booking__success" id="bookingSuccess" role="status" aria-live="polite">
+              <div class="booking__success-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <h4 class="booking__success-title">We'll be in touch soon</h4>
+              <p class="booking__success-msg">
+                Thank you for reaching out. Your enquiry has been received and we'll respond within 24 hours with next steps.
+              </p>
+            </div>
+
+            <!-- FORM -->
+            <form class="form" id="bookingForm" novalidate aria-label="Project enquiry form">
+
+              <div class="form__row">
+                <div class="form__group">
+                  <label class="form__label form__label--required" for="fname">First Name</label>
+                  <input
+                    type="text"
+                    id="fname"
+                    name="firstName"
+                    class="form__input"
+                    placeholder="Jane"
+                    autocomplete="given-name"
+                    required
+                    aria-required="true"
+                    aria-describedby="fname-error"
+                  />
+                  <span class="form__error" id="fname-error" role="alert">Please enter your first name.</span>
+                </div>
+                <div class="form__group">
+                  <label class="form__label form__label--required" for="lname">Last Name</label>
+                  <input
+                    type="text"
+                    id="lname"
+                    name="lastName"
+                    class="form__input"
+                    placeholder="Smith"
+                    autocomplete="family-name"
+                    required
+                    aria-required="true"
+                    aria-describedby="lname-error"
+                  />
+                  <span class="form__error" id="lname-error" role="alert">Please enter your last name.</span>
+                </div>
+              </div>
+
+              <div class="form__group">
+                <label class="form__label form__label--required" for="email">Email Address</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  class="form__input"
+                  placeholder="jane@company.com"
+                  autocomplete="email"
+                  required
+                  aria-required="true"
+                  aria-describedby="email-error"
+                />
+                <span class="form__error" id="email-error" role="alert">Please enter a valid email address.</span>
+              </div>
+
+              <div class="form__row">
+                <div class="form__group">
+                  <label class="form__label" for="company">Company / Project</label>
+                  <input
+                    type="text"
+                    id="company"
+                    name="company"
+                    class="form__input"
+                    placeholder="Acme Inc."
+                    autocomplete="organization"
+                  />
+                </div>
+                <div class="form__group">
+                  <label class="form__label form__label--required" for="service">Service Needed</label>
+                  <div class="form__select-wrap">
+                    <select
+                      id="service"
+                      name="service"
+                      class="form__select"
+                      required
+                      aria-required="true"
+                      aria-describedby="service-error"
+                    >
+                      <option value="" disabled selected>Select a service…</option>
+                      <option value="ai-website">AI-Powered Website</option>
+                      <option value="mobile-app">Mobile Application</option>
+                      <option value="ai-automation">AI Automation Software</option>
+                      <option value="ecommerce">AI E-Commerce</option>
+                      <option value="saas">SaaS Platform Build</option>
+                      <option value="consulting">AI Strategy & Consulting</option>
+                      <option value="other">Other / Not Sure Yet</option>
+                    </select>
+                  </div>
+                  <span class="form__error" id="service-error" role="alert">Please select a service.</span>
+                </div>
+              </div>
+
+              <div class="form__group">
+                <label class="form__label">Estimated Budget</label>
+                <div class="budget-chips" role="group" aria-label="Select your budget range">
+                  <button type="button" class="budget-chip" data-value="<5k"    aria-pressed="false">Under $5k</button>
+                  <button type="button" class="budget-chip" data-value="5k-15k" aria-pressed="false">$5k – $15k</button>
+                  <button type="button" class="budget-chip" data-value="15k-50k" aria-pressed="false">$15k – $50k</button>
+                  <button type="button" class="budget-chip" data-value="50k+"   aria-pressed="false">$50k+</button>
+                </div>
+                <!-- Hidden input stores selected budget value for form submission -->
+                <input type="hidden" id="budget" name="budget" value="" />
+              </div>
+
+              <div class="form__group">
+                <label class="form__label form__label--required" for="message">Tell us about your project</label>
+                <textarea
+                  id="message"
+                  name="message"
+                  class="form__textarea"
+                  placeholder="Describe what you're building, who it's for, any technical constraints or timelines..."
+                  rows="4"
+                  required
+                  aria-required="true"
+                  aria-describedby="message-error"
+                ></textarea>
+                <span class="form__error" id="message-error" role="alert">Please describe your project.</span>
+              </div>
+
+              <button type="submit" class="btn-primary form__submit" id="formSubmitBtn">
+                <span class="btn-text">Send Enquiry</span>
+                <span class="btn-spinner" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"><animateTransform attributeName="transform" type="rotate" values="0 12 12;360 12 12" dur="0.8s" repeatCount="indefinite"/></path></svg>
+                </span>
+              </button>
+
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer__inner">
+        <div class="footer__brand">
+          <div class="footer__brand-name">Xpertify</div>
+          <div class="footer__brand-tagline">AI-Powered Digital Agency</div>
+          <p style="font-size:0.8125rem; color:var(--text-muted); margin-top:1rem; max-width:240px; line-height:1.7;">
+            Building intelligent digital products for ambitious founders and forward-thinking brands.
+          </p>
+        </div>
+
+        <nav class="footer__nav" aria-label="Footer navigation">
+          <div class="footer__nav-col">
+            <h4>Services</h4>
+            <ul role="list">
+              <li><a href="#services">AI Websites</a></li>
+              <li><a href="#services">Mobile Apps</a></li>
+              <li><a href="#services">AI Automation</a></li>
+              <li><a href="#services">SaaS Builds</a></li>
+              <li><a href="#services">Consulting</a></li>
+            </ul>
+          </div>
+          <div class="footer__nav-col">
+            <h4>Company</h4>
+            <ul role="list">
+              <li><a href="#work">Our Work</a></li>
+              <li><a href="#process">Process</a></li>
+              <li><a href="#testimonials">Clients</a></li>
+              <li><a href="#booking">Book a Call</a></li>
+            </ul>
+          </div>
+          <div class="footer__nav-col">
+            <h4>Reach Us</h4>
+            <ul role="list">
+              <li><a href="/cdn-cgi/l/email-protection#751d1019191a3510180510071a07060100111c1a5b111003"><span class="__cf_email__" data-cfemail="0d65686161624d68607d687f627f7e79786964622369687b">[email&#160;protected]</span></a></li>
+              <li><a href="#">Upwork Profile</a></li>
+              <li><a href="#">Fiverr Store</a></li>
+              <li><a href="#">LinkedIn</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div class="footer__bottom">
+        <p class="footer__copy">
+          © <span id="footerYear"></span> Xpertify. All rights reserved.
+        </p>
+        <div class="footer__socials" aria-label="Social media links">
+          <!-- LinkedIn -->
+          <a href="#" class="footer__social" aria-label="LinkedIn profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+          <!-- Twitter/X -->
+          <a href="#" class="footer__social" aria-label="Twitter / X profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+          </a>
+          <!-- GitHub -->
+          <a href="#" class="footer__social" aria-label="GitHub profile">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- EmailJS SDK — must load before our main script so the emailjs global is available -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script>
+    /* Initialise EmailJS once with the public key. This must run before any emailjs.send() call. */
+    (function () {
+      emailjs.init({ publicKey: 'HH-AiJuvzT1GXu1hh' });
+    })();
+  </script>
+
+  <!-- ============================================================
+       JAVASCRIPT — all behaviour in one place, readable & documented
+       ============================================================ -->
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+    'use strict';
+
+    /* ----------------------------------------------------------------
+       MODULE: PageLoader
+       Simulates a progress counter from 0 → 100 then hides the loader.
+       Uses RAF-based ticking for a smooth, non-blocking feel.
+    ---------------------------------------------------------------- */
+    const PageLoader = (() => {
+      const loader   = document.getElementById('pageLoader');
+      const progress = document.getElementById('loaderProgress');
+      const numEl    = document.getElementById('loaderNum');
+
+      let pct = 0;
+      let raf;
+
+      function tick() {
+        /* Accelerate quickly to 80, then slow down for "authenticity" */
+        const step = pct < 80 ? 3 : 0.7;
+        pct = Math.min(pct + step, 100);
+
+        progress.style.width = pct + '%';
+        numEl.textContent    = Math.round(pct) + '%';
+
+        if (pct < 100) {
+          raf = requestAnimationFrame(tick);
+        } else {
+          /* Give the browser a frame to paint 100%, then hide */
+          setTimeout(() => loader.classList.add('hidden'), 280);
+        }
+      }
+
+      function init() {
+        /* Start ticking once the DOM is ready, but don't block rendering */
+        window.addEventListener('load', () => {
+          cancelAnimationFrame(raf);
+          pct = 100;
+          progress.style.width = '100%';
+          numEl.textContent    = '100%';
+          setTimeout(() => loader.classList.add('hidden'), 300);
+        });
+        raf = requestAnimationFrame(tick);
+      }
+
+      return { init };
+    })();
+
+
+    /* ----------------------------------------------------------------
+       MODULE: CustomCursor
+       Tracks mouse position with a smoothed "ring" follower.
+       Only active on pointer-fine devices (desktop).
+    ---------------------------------------------------------------- */
+    const CustomCursor = (() => {
+      const cursorEl = document.getElementById('cursor');
+      if (!cursorEl) return { init: () => {} };
+
+      const dot  = cursorEl.querySelector('.cursor__dot');
+      const ring = cursorEl.querySelector('.cursor__ring');
+
+      /* Current and target positions for the ring (lags behind dot) */
+      let mouse  = { x: -100, y: -100 };
+      let target = { x: -100, y: -100 };
+
+      function onMouseMove(e) {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        /* Dot snaps instantly */
+        dot.style.left = mouse.x + 'px';
+        dot.style.top  = mouse.y + 'px';
+      }
+
+      function onMouseEnterInteractive() { cursorEl.classList.add('cursor--hover'); }
+      function onMouseLeaveInteractive() { cursorEl.classList.remove('cursor--hover'); }
+
+      function lerp(a, b, t) { return a + (b - a) * t; }
+
+      function animateRing() {
+        /* Smooth ring follows mouse with inertia */
+        target.x = lerp(target.x, mouse.x, 0.12);
+        target.y = lerp(target.y, mouse.y, 0.12);
+        ring.style.left = target.x + 'px';
+        ring.style.top  = target.y + 'px';
+        requestAnimationFrame(animateRing);
+      }
+
+      function init() {
+        /* Only initialise on devices with a fine pointer (mouse) */
+        if (!window.matchMedia('(pointer: fine)').matches) return;
+
+        document.addEventListener('mousemove', onMouseMove, { passive: true });
+
+        /* Apply hover state to all interactive elements */
+        const interactiveSelector = 'a, button, [role="button"], input, select, textarea, .project-card, .service-card, .testimonial-card';
+        document.querySelectorAll(interactiveSelector).forEach(el => {
+          el.addEventListener('mouseenter', onMouseEnterInteractive);
+          el.addEventListener('mouseleave', onMouseLeaveInteractive);
+        });
+
+        animateRing();
+      }
+
+      return { init };
+    })();
+
+
+    /* ----------------------------------------------------------------
+       MODULE: StickyNav
+       Adds the .scrolled class once the user scrolls past the viewport fold.
+    ---------------------------------------------------------------- */
+    const StickyNav = (() => {
+      const nav = document.getElementById('mainNav');
+
+      function onScroll() {
+        nav.classList.toggle('scrolled', window.scrollY > 60);
+      }
+
+      function init() {
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll(); /* Run once on mount in case page is pre-scrolled */
+      }
+
+      return { init };
+    })();
+
+
+    /* ----------------------------------------------------------------
+       MODULE: MobileDrawer
+       Controls the open/close state of the full-screen mobile navigation.
+    ---------------------------------------------------------------- */
+    const MobileDrawer = (() => {
+      const hamburger = document.getElementById('hamburger');
+      const drawer    = document.getElementById('navDrawer');
+
+      function toggle() {
+        const isOpen = drawer.classList.toggle('open');
+        hamburger.classList.toggle('open', isOpen);
+        hamburger.setAttribute('aria-expanded', isOpen);
+        /* Prevent body scroll while drawer is open */
+        document.body.style.overflow = isOpen ? 'hidden' : '';
+      }
+
+      function close() {
+        drawer.classList.remove('open');
+        hamburger.classList.remove('open');
+        hamburger.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+      }
+
+      function init() {
+        hamburger.addEventListener('click', toggle);
+        /* Close drawer when Escape is pressed — accessibility best practice */
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && drawer.classList.contains('open')) close();
+        });
+      }
+
+      return { init };
+    })();
+
+    /* Expose close to inline onclick handlers in the drawer links */
+    function closeDrawer() { MobileDrawer.init && document.getElementById('navDrawer').classList.remove('open'); document.getElementById('hamburger').classList.remove('open'); document.body.style.overflow = ''; }
+
+
+    /* ----------------------------------------------------------------
+       MODULE: ScrollAnimations
+       Uses IntersectionObserver to trigger .visible on .fade-up elements
+       as they enter the viewport. Respects prefers-reduced-motion.
+    ---------------------------------------------------------------- */
+    const ScrollAnimations = (() => {
+      function init() {
+        /* Skip all animations if user prefers reduced motion */
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.querySelectorAll('.fade-up').forEach(el => el.classList.add('visible'));
+          return;
+        }
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                /* Apply any CSS animation-delay set via --delay custom property */
+                const delay = entry.target.style.getPropertyValue('--delay') || '0s';
+                entry.target.style.transitionDelay = delay;
+                entry.target.classList.add('visible');
+                /* Unobserve after triggering — no need to watch further */
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -48px 0px' }
+        );
+
+        document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+      }
+
+      return { init };
+    })();
+
+
+    /* ----------------------------------------------------------------
+       MODULE: HeroTicker
+       Populates the ticker strip and duplicates content for seamless loop.
+    ---------------------------------------------------------------- */
+    const HeroTicker = (() => {
+      const items = [
+        'AI Websites', 'Mobile Applications', 'SaaS Platforms',
+        'AI Automation', 'E-Commerce', 'LLM Integration',
+        'Next.js', 'TypeScript', 'PostgreSQL', 'React Native',
+        'Computer Vision', 'Generative AI', 'API Development',
+      ];
+
+      function buildItem(text) {
+        return `<span class="hero__ticker-item">${text}<span class="hero__ticker-sep">·</span></span>`;
+      }
+
+      function init() {
+        const track = document.getElementById('tickerTrack');
+        if (!track) return;
+
+        /* Build original + duplicate set for infinite scroll */
+        const html = items.map(buildItem).join('') + items.map(buildItem).join('');
+        track.innerHTML = html;
+      }
+
+      return { init };
+    })();
+
+
+    /* ----------------------------------------------------------------
+       MODULE: BudgetChips
+       Manages the exclusive selection state of the budget chip buttons.
+       Writes the chosen value to a hidden input for form submission.
+    ---------------------------------------------------------------- */
+    const BudgetChips = (() => {
+      function init() {
+        const chips      = document.querySelectorAll('.budget-chip');
+        const hiddenInput = document.getElementById('budget');
+
+        chips.forEach(chip => {
+          chip.addEventListener('click', () => {
+            const alreadySelected = chip.classList.contains('selected');
+
+            /* Deselect all chips first */
+            chips.forEach(c => {
+              c.classList.remove('selected');
+              c.setAttribute('aria-pressed', 'false');
+            });
+
+            if (!alreadySelected) {
+              chip.classList.add('selected');
+              chip.setAttribute('aria-pressed', 'true');
+              hiddenInput.value = chip.dataset.value;
+            } else {
+              hiddenInput.value = '';
+            }
+          });
+        });
+      }
+
+      return { init };
+    })();
+
+
+    /* ----------------------------------------------------------------
+       MODULE: BookingForm
+       Handles full client-side validation with per-field error messages,
+       a loading state on submit, and a success state reveal.
+
+       In a real production environment the handleSubmit function would
+       POST to an API route (e.g. /api/bookings) or a service like
+       Resend / EmailJS / Calendly webhook. The simulated delay here
+       represents that async operation.
+    ---------------------------------------------------------------- */
+    const BookingForm = (() => {
+      /* ---- Validation rules ---- */
+      const rules = {
+        fname: {
+          validate: v => v.trim().length >= 2,
+          errorId:  'fname-error',
+        },
+        lname: {
+          validate: v => v.trim().length >= 2,
+          errorId:  'lname-error',
+        },
+        email: {
+          validate: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
+          errorId:  'email-error',
+        },
+        service: {
+          validate: v => v !== '',
+          errorId:  'service-error',
+        },
+        message: {
+          validate: v => v.trim().length >= 20,
+          errorId:  'message-error',
+          errorText: 'Please describe your project (at least 20 characters).',
+        },
+      };
+
+      /* ---- Utility: mark a field as valid or invalid ---- */
+      function setFieldState(inputEl, errorEl, isValid) {
+        inputEl.classList.toggle('error',   !isValid);
+        inputEl.classList.toggle('success',  isValid);
+        errorEl.classList.toggle('visible', !isValid);
+      }
+
+      /* ---- Live validation: run on blur for a responsive UX ---- */
+      function attachLiveValidation(form) {
+        Object.keys(rules).forEach(name => {
+          const field = form.elements[name];
+          if (!field) return;
+
+          field.addEventListener('blur', () => {
+            const rule    = rules[name];
+            const errorEl = document.getElementById(rule.errorId);
+            const isValid = rule.validate(field.value);
+            setFieldState(field, errorEl, isValid);
+          });
+
+          /* Clear error state once user starts fixing it */
+          field.addEventListener('input', () => {
+            if (field.classList.contains('error')) {
+              const rule    = rules[name];
+              const errorEl = document.getElementById(rule.errorId);
+              if (rule.validate(field.value)) {
+                setFieldState(field, errorEl, true);
+              }
+            }
+          });
+        });
+      }
+
+      /* ---- Validate entire form, returns bool ---- */
+      function validateAll(form) {
+        let allValid = true;
+
+        Object.keys(rules).forEach(name => {
+          const field   = form.elements[name];
+          if (!field) return;
+          const rule    = rules[name];
+          const errorEl = document.getElementById(rule.errorId);
+          const isValid = rule.validate(field.value);
+
+          setFieldState(field, errorEl, isValid);
+          if (!isValid) allValid = false;
+        });
+
+        return allValid;
+      }
+
+      /* ----------------------------------------------------------------
+         EmailJS configuration
+         All three credentials are scoped here so they are easy to
+         update in one place without touching any other logic.
+      ---------------------------------------------------------------- */
+      const EMAILJS_CONFIG = {
+        publicKey:  'HH-AiJuvzT1GXu1hh',
+        serviceId:  'service_1e0cobs',
+        templateId: 'template_549mnrv',
+      };
+
+      /* ---- Send enquiry via EmailJS SDK ---- */
+      function handleSubmit(formData) {
+        /*
+         * EmailJS.send() expects a plain object whose keys match the
+         * variable names used in your EmailJS email template, e.g.:
+         *   {{from_name}}, {{from_email}}, {{company}}, etc.
+         *
+         * The SDK is loaded from the CDN in the <head> block and
+         * initialised with the public key before this call is made.
+         */
+        const templateParams = {
+          from_name:  (formData.get('firstName') + ' ' + formData.get('lastName')).trim(),
+          from_email: formData.get('email'),
+          company:    formData.get('company')  || 'Not provided',
+          service:    formData.get('service')  || 'Not specified',
+          budget:     formData.get('budget')   || 'Not specified',
+          message:    formData.get('message'),
+          reply_to:   formData.get('email'),
+        };
+
+        return emailjs.send(
+          EMAILJS_CONFIG.serviceId,
+          EMAILJS_CONFIG.templateId,
+          templateParams
+        );
+      }
+
+      function init() {
+        const form       = document.getElementById('bookingForm');
+        const submitBtn  = document.getElementById('formSubmitBtn');
+        const successDiv = document.getElementById('bookingSuccess');
+
+        if (!form) return;
+
+        attachLiveValidation(form);
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+
+          /* 1. Validate — abort if any field fails */
+          if (!validateAll(form)) {
+            /* Focus first invalid field for accessibility */
+            const firstInvalid = form.querySelector('.error');
+            if (firstInvalid) firstInvalid.focus();
+            return;
+          }
+
+          /* 2. Collect all form data */
+          const formData = new FormData(form);
+
+          /* 3. Show loading spinner */
+          submitBtn.classList.add('loading');
+          submitBtn.disabled = true;
+
+          try {
+            /* 4. Submit (replace with real API call in production) */
+            await handleSubmit(formData);
+
+            /* 5. Hide form, show success message */
+            form.style.display         = 'none';
+            successDiv.classList.add('visible');
+
+          } catch (err) {
+            /* 6. Surface error to user without blocking the UI */
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+            alert('Something went wrong. Please try again or email us directly.');
+            console.error('[BookingForm] Submission error:', err);
+          }
+        });
+      }
+
+      return { init };
+    })();
+
+
+    /* ----------------------------------------------------------------
+       MODULE: FooterYear
+       Keeps the copyright year current automatically.
+    ---------------------------------------------------------------- */
+    const FooterYear = (() => {
+      function init() {
+        const el = document.getElementById('footerYear');
+        if (el) el.textContent = new Date().getFullYear();
+      }
+      return { init };
+    })();
+
+
+    /* ----------------------------------------------------------------
+       MODULE: ProcessLayout responsive
+       Removes sticky header behaviour on small screens where it
+       would interfere with the stacked single-column layout.
+    ---------------------------------------------------------------- */
+    const ProcessLayout = (() => {
+      function init() {
+        const header = document.querySelector('.process-layout .section__header');
+        if (!header) return;
+
+        function update() {
+          header.style.position = window.innerWidth < 860 ? 'static' : 'sticky';
+        }
+
+        window.addEventListener('resize', update, { passive: true });
+        update();
+      }
+      return { init };
+    })();
+
+
+    /* ================================================================
+       BOOTSTRAP — initialise all modules in dependency order
+    ================================================================ */
+    document.addEventListener('DOMContentLoaded', () => {
+      PageLoader.init();
+      CustomCursor.init()
